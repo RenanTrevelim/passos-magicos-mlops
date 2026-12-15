@@ -1,0 +1,25 @@
+# Ambiente
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Segredos (NUNCA no Git)
+.env
+*.token
+
+# Dados de estudantes (NUNCA no Git)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+*.csv
+*.xlsx
+*.parquet
+
+# Artefatos de modelo / MLflow local
+mlruns/
+mlflow.db
+mlartifacts/
+*.joblib
+*.pkl
