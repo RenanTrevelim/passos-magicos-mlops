@@ -229,6 +229,22 @@ def numero_da_fase(valor):
     return np.nan
 
 
+# Em 2025 a Passos Mágicos mudou o sistema de fases:
+# antes, cada fase valia DOIS anos escolares; em 2025, cada fase vale UM ano.
+# Este mapa converte a fase de 2025 para a régua antiga (a que o modelo aprendeu), pelo ano escolar.
+FASE_2025_PARA_ANTIGA = {
+    0: 0,             # ALFA (1º e 2º ano)
+    1: 1, 2: 1,       # 3º e 4º ano   → Fase 1 antiga
+    3: 2, 4: 2,       # 5º e 6º ano   → Fase 2 antiga
+    5: 3, 6: 3,       # 7º e 8º ano   → Fase 3 antiga
+    7: 4,             # 9º ano        → Fase 4 antiga
+    8: 5,             # 1º EM         → Fase 5 antiga
+    9: 6,             # 2º EM         → Fase 6 antiga
+    10: 7,            # 3º EM         → Fase 7 antiga
+    # 11 (Casa Mágica) não existe na régua antiga → fica vazio
+}
+
+
 def tipo_instituicao(valor):
     """Agrupa as várias descrições em Pública / Privada / Outro."""
     if pd.isna(valor):
@@ -267,6 +283,13 @@ for nome_aba, tabela in abas.items():
     # Textos padronizados
     dados["idade"] = dados["idade"].apply(corrigir_idade)
     dados["fase_num"] = dados["fase"].apply(numero_da_fase)
+
+    # 2025: converte a fase nova para a régua antiga e recalcula a defasagem
+    if ano == 2025:
+        fase_ideal_num = dados["fase_ideal"].apply(numero_da_fase).map(FASE_2025_PARA_ANTIGA)
+        dados["fase_num"] = dados["fase_num"].map(FASE_2025_PARA_ANTIGA)
+        dados["defasagem"] = dados["fase_num"] - fase_ideal_num
+
     dados["genero"] = dados["genero"].apply(lambda v: padronizar_texto(v, GENEROS))
     dados["pedra"] = dados["pedra"].apply(lambda v: padronizar_texto(v, PEDRAS))
     dados["pedra_ano_anterior"] = dados["pedra_ano_anterior"].apply(lambda v: padronizar_texto(v, PEDRAS))
@@ -346,7 +369,7 @@ display(qualidade.pivot(index="verificacao", columns="ano", values="valor").rese
 # MAGIC - **IPP não existe em 2022** → fica fora das features do modelo.
 # MAGIC - **2023 e 2024 têm ~7–9% de alunos sem indicadores** (sem avaliação naquele ano) → ficam fora dos pares de treino/teste.
 # MAGIC - **O RA de 2025 foi renumerado:** o INDE 2024 registrado na aba de 2025 bate com a aba de 2024 em só ~1% dos casos para o mesmo RA (entre 2022, 2023 e 2024 a correspondência é de 100%). Por isso **2025 não é ligado aos anos anteriores** e é usado como **dados de produção** para o monitoramento.
-# MAGIC - **2025 teve reestruturação das fases** (documento PEDE 2025) → mudança de distribuição esperada, útil para testar o monitoramento de drift.
+# MAGIC - **2025 teve reestruturação das fases:** antes cada fase valia dois anos escolares; em 2025, cada fase vale um ano (Fase 1 a 10, mais a Fase 11, Casa Mágica). O monitoramento de drift detectou a mudança (PSI de 1,41 em `fase_num`). A fase e a defasagem de 2025 foram convertidas para a régua antiga pelo ano escolar. A Casa Mágica, sem equivalente na régua antiga, fica com fase vazia.
 
 # COMMAND ----------
 
