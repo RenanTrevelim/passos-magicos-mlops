@@ -1,0 +1,42 @@
+resources:
+  jobs:
+    passos_magicos_pipeline:
+      name: passos_magicos_pipeline
+      trigger:
+        pause_status: UNPAUSED
+        file_arrival:
+          url: /Volumes/workspace/passos_magicos/raw/
+      tasks:
+        - task_key: dados
+          notebook_task:
+            notebook_path: /Workspace/Users/trevelimrenan@gmail.com/passos-magicos-mlops/notebooks/01_data_quality_and_features
+            source: WORKSPACE
+        - task_key: train
+          depends_on:
+            - task_key: dados
+          spark_python_task:
+            python_file: /Workspace/Users/trevelimrenan@gmail.com/passos-magicos-mlops/src/train.py
+          environment_key: Default
+        - task_key: predict
+          depends_on:
+            - task_key: train
+          spark_python_task:
+            python_file: /Workspace/Users/trevelimrenan@gmail.com/passos-magicos-mlops/src/predict.py
+          environment_key: Default
+        - task_key: monitor
+          depends_on:
+            - task_key: predict
+          spark_python_task:
+            python_file: /Workspace/Users/trevelimrenan@gmail.com/passos-magicos-mlops/src/monitor.py
+          environment_key: Default
+      queue:
+        enabled: true
+      environments:
+        - environment_key: Default
+          spec:
+            dependencies:
+              - mlflow
+              - scikit-learn
+            environment_version: "6"
+      performance_target: PERFORMANCE_OPTIMIZED
+      parent_path: /Workspace/Users/trevelimrenan@gmail.com

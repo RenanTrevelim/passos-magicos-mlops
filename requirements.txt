@@ -3,4 +3,5 @@ numpy
 scikit-learn
 mlflow
 openpyxl
+pyspark
 pytest
