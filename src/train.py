@@ -30,8 +30,10 @@ THRESHOLD = 0.40   # escolhido no notebook 03
 def separar_por_aluno(dados):
     """Mesma separação do notebook 03: 60% treino, 20% validação, 20% teste, sorteando alunos."""
     alunos = dados.groupby("ra")["alvo"].max()
-    ra_temp, ra_teste = train_test_split(alunos.index, test_size=0.2, stratify=alunos, random_state=42)
-    ra_treino, ra_val = train_test_split(ra_temp, test_size=0.25, stratify=alunos[ra_temp], random_state=42)
+    ras = alunos.index.to_numpy()   # lista simples de RAs (funciona em qualquer versão do pandas)
+
+    ra_temp, ra_teste = train_test_split(ras, test_size=0.2, stratify=alunos.to_numpy(), random_state=42)
+    ra_treino, ra_val = train_test_split(ra_temp, test_size=0.25, stratify=alunos.loc[ra_temp].to_numpy(), random_state=42)
 
     treino = dados[dados["ra"].isin(ra_treino) | dados["ra"].isin(ra_val)]   # treino + validação
     teste = dados[dados["ra"].isin(ra_teste)]
